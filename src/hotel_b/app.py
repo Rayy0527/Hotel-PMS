@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import Field, StrictBool, StrictInt
 
 from . import activities, pms, sandbox, staff, tasks
+from .config import PROJECT_ROOT
 from .forecast import forecast
 
 
@@ -44,7 +45,7 @@ class Reset(sandbox.Input):
 
 def document_api(app: FastAPI, labels: dict) -> None:
     """Share examples, descriptions and error semantics with the offline docs."""
-    catalog = json.loads((ROOT / "static/api.zh.json").read_text(encoding="utf-8"))
+    catalog = json.loads((ROOT / "static/i18n/api.zh.json").read_text(encoding="utf-8"))
     spec = app.openapi()
     schemas = spec["components"]["schemas"]
     # Our validation handler returns the same small error object as business errors.
@@ -85,7 +86,7 @@ def document_api(app: FastAPI, labels: dict) -> None:
             error["content"]["application/json"]["examples"][code] = {"value": {"detail": code}}
 
 
-def create_app(path: Path = ROOT / "runtime" / "hotel.sqlite3") -> FastAPI:
+def create_app(path: Path = PROJECT_ROOT / "runtime" / "hotel.sqlite3") -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
@@ -103,8 +104,8 @@ def create_app(path: Path = ROOT / "runtime" / "hotel.sqlite3") -> FastAPI:
             with suppress(asyncio.CancelledError):
                 await worker
 
-    labels = json.loads((ROOT / "static/zh.json").read_text(encoding="utf-8"))
-    desk = json.loads((ROOT / "static/desk.zh.json").read_text(encoding="utf-8"))
+    labels = json.loads((ROOT / "static/i18n/zh.json").read_text(encoding="utf-8"))
+    desk = json.loads((ROOT / "static/i18n/desk.zh.json").read_text(encoding="utf-8"))
 
     def display(record: dict) -> dict:
         """Add human-readable fields at the HTTP boundary, leaving source codes intact."""

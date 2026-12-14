@@ -460,7 +460,7 @@ function selectOrder(event) {
 
 async function start() {
   const [common, deskLabels, activityLabels, roomLabels] = await Promise.all(
-    ["zh", "desk.zh", "activities.zh", "rooms.zh"].map(name => request(`/static/${name}.json`)));
+    ["zh", "desk.zh", "activities.zh", "rooms.zh"].map(name => request(`/static/i18n/${name}.json`)));
   t = {...common, desk:deskLabels, activities:activityLabels, rooms:roomLabels};
   document.title = t.heading + " · " + t.brand;
   document.querySelectorAll("[data-t]").forEach(el => {

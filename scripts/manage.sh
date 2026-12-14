@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-here=$(dirname -- "$(readlink -f -- "$0")")
-cd -- "$here/.."
-python="$here/.venv/bin/python"
+root=$(dirname -- "$(dirname -- "$(readlink -f -- "$0")")")
+cd -- "$root/src"
+python="$root/.venv/bin/python"
 action=${1:-}
 scope=${2:-demo}
 ctl=(systemctl --user)
@@ -20,7 +20,7 @@ case "$action" in
 esac
 
 if [[ $action == start || $action == restart || $action == enable ]]; then
-    [[ -x "$python" ]] || fail "Set up hotel_b/.venv first. See README.md."
+    [[ -x "$python" ]] || fail "Set up .venv first. See README.md."
     "$python" -B - "${roles[@]}" <<'PY'
 import sys
 from hotel_b.config import endpoint
@@ -35,10 +35,10 @@ fi
 # A transient user service runs only for this session. Install a permanent
 # user unit only when enabling automatic startup on a deployment machine.
 install_unit() {
-    local file="$here/runtime/$unit"
+    local file="$root/runtime/$unit"
     local dir=${PWD//%/%%} exe=${python//%/%%}
-    [[ $here != *$'\n'* && $here != *'"'* && $here != *'\'* ]] || fail "Unsupported project path."
-    mkdir -p -- "$here/runtime"
+    [[ $root != *$'\n'* && $root != *'"'* && $root != *'\'* ]] || fail "Unsupported project path."
+    mkdir -p -- "$root/runtime"
     cat > "$file" <<EOF
 [Unit]
 Description=Hotel B $role
@@ -115,6 +115,6 @@ for _ in range(30):
         pass
     time.sleep(0.2)
 else:
-    raise SystemExit("Check config.ini and journalctl --user -u hotel-b-server.service")
+    raise SystemExit("Check config/config.ini and journalctl --user -u hotel-b-server.service")
 PY
 fi

@@ -57,7 +57,7 @@ h1 { font-size:26px; letter-spacing:.8px }
 .summary {
   border-radius:17px; color:white; min-height:138px; display:grid; grid-template-columns:repeat(4,1fr);
   align-items:center; padding:22px 26% 22px 0;
-  background:url("lake.svg") right bottom/auto 100% no-repeat,linear-gradient(112deg,#0c413e,#126558);
+  background:url("../assets/lake.svg") right bottom/auto 100% no-repeat,linear-gradient(112deg,#0c413e,#126558);
   box-shadow:0 4px 12px #183c3510;
 }
 .summary div { padding-left:clamp(18px,3vw,50px); border-left:1px solid #ffffff30; line-height:1.15 }

@@ -6,7 +6,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 
-_NAMES = json.loads(Path(__file__).with_name("surnames.json").read_text(encoding="utf-8"))
+_NAMES = json.loads((Path(__file__).parent / "data" / "surnames.json").read_text(encoding="utf-8"))
 _PREFIXES = sorted(_NAMES["family_first"], key=len, reverse=True)
 _SUFFIXES = sorted(_NAMES["family_last"], key=len, reverse=True)
 

@@ -10,7 +10,7 @@ from time import sleep
 from urllib.request import Request, urlopen
 
 
-LABELS = json.loads(Path(__file__).with_name("sources.zh.json").read_text(encoding="utf-8"))
+LABELS = json.loads((Path(__file__).parent / "data" / "sources.zh.json").read_text(encoding="utf-8"))
 URLS = {
     "douban": "https://www.douban.com/location/jiaxing/events/future-all",
     "heilian": "https://heilianapp.com/tags/475732",

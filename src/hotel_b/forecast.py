@@ -8,7 +8,7 @@ from pathlib import Path
 from sqlite3 import Connection
 
 
-CALENDAR = json.loads(Path(__file__).with_name("calendar.zh.json").read_text(encoding="utf-8"))
+CALENDAR = json.loads((Path(__file__).parent / "data" / "calendar.zh.json").read_text(encoding="utf-8"))
 ITEMS = (
     "water", "dental", "slippers", "shampoo", "wash", "paper",
     "comb", "shower_cap", "shaving_kit", "child_dental", "child_slippers", "coffee", "tea",

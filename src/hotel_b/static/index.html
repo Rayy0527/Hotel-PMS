@@ -12,15 +12,15 @@
     #guide a { color:#08685c; text-decoration:underline }
     #loadError { color:#b84638 }
   </style>
-  <link id="theme" rel="stylesheet" href="/static/style.css">
-  <link rel="stylesheet" href="/static/desk.css">
-  <link rel="stylesheet" href="/static/activities.css">
-  <link rel="stylesheet" href="/static/rooms.css">
-  <script defer src="/static/event-id.js"></script>
-  <script defer src="/static/desk.js"></script>
-  <script defer src="/static/activities.js"></script>
-  <script defer src="/static/rooms.js"></script>
-  <script defer src="/static/app.js"></script>
+  <link id="theme" rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/desk.css">
+  <link rel="stylesheet" href="/static/css/activities.css">
+  <link rel="stylesheet" href="/static/css/rooms.css">
+  <script defer src="/static/js/event-id.js"></script>
+  <script defer src="/static/js/desk.js"></script>
+  <script defer src="/static/js/activities.js"></script>
+  <script defer src="/static/js/rooms.js"></script>
+  <script defer src="/static/js/app.js"></script>
 </head>
 <body>
   <aside id="guide">
@@ -131,7 +131,7 @@
       <label><span data-t="password"></span>
         <input type="password" id="password" name="password" required autocomplete="current-password" maxlength="256" autofocus>
       </label>
-      <p class="keyHint"><span data-t="passwordHint"></span><br><code>src/hotel_b/runtime/frontdesk-password.txt</code></p>
+      <p class="keyHint"><span data-t="passwordHint"></span><br><code>runtime/frontdesk-password.txt</code></p>
       <p id="loginError" role="alert"></p>
       <div class="buttons">
         <button type="button" class="light" id="dismissLogin" data-t="back"></button>

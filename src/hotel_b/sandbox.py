@@ -15,7 +15,7 @@ from . import bookings, pms, tasks
 from .forecast import seed_supplies
 
 
-_SAMPLES = json.loads(Path(__file__).with_name("sample_names.json").read_text(encoding="utf-8"))
+_SAMPLES = json.loads((Path(__file__).parent / "data" / "sample_names.json").read_text(encoding="utf-8"))
 _RATES = {"king": 39800, "twin": 42800, "family": 57800, "suite": 89800}
 
 

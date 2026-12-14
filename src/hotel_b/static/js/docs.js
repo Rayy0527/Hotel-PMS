@@ -189,7 +189,7 @@ function selectEndpoint() {
 
 async function start() {
   const [labels, api] = await Promise.all(["zh.json", "api.zh.json"].map(async file =>
-    (await fetch(`/static/${file}`, {cache:"no-store"})).json()));
+    (await fetch(`/static/i18n/${file}`, {cache:"no-store"})).json()));
   ui = labels;
   t = {...ui.api, ...api.staffLabels};
   fields = api.fields;

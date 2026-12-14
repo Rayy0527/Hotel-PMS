@@ -6,7 +6,8 @@ from ipaddress import ip_address
 from pathlib import Path
 
 
-CONFIG_PATH = Path(__file__).resolve().with_name("config.ini")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+CONFIG_PATH = PROJECT_ROOT / "config" / "config.ini"
 
 
 def endpoint(section: str) -> tuple[str, int]:
