@@ -6,7 +6,7 @@ from contextlib import closing
 from http.client import HTTPConnection, HTTPException
 from urllib.parse import quote
 
-from .config import endpoint
+from .config import endpoint, team_mode
 
 
 def post(target: tuple[str, int], path: str, payload: dict) -> tuple[int, bytes]:
@@ -41,6 +41,9 @@ def receive_one(target: tuple[str, int]) -> None:
 
 def main() -> None:
     try:
+        if team_mode():
+            print("Team mode: built-in receiver off.", flush=True)
+            return
         target = endpoint("receiver")
     except ValueError as exc:
         raise SystemExit(str(exc)) from None

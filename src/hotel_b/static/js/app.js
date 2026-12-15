@@ -405,6 +405,11 @@ function bindLogin() {
 async function checkSession() {
   try {
     const state = await staffRequest("/api/staff/session");
+    $("lan").hidden = !state.lan_url;
+    if (state.lan_url) {
+      $("lanUrl").href = state.lan_url;
+      $("lanUrl").textContent = state.lan_url;
+    }
     setSession(state);
     if (staffActive) activities.poll();
   } catch {

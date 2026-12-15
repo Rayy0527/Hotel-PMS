@@ -680,7 +680,7 @@
       "method": "POST",
       "group": "前台专用 · 仅供查阅",
       "title": "前台登录",
-      "description": "用前台密码登录，请求头设为 Content-Type: application/json。浏览器自动管理 HttpOnly 会话。脚本需保存 Set-Cookie 中的 hotel_b_staff，后续通过 Cookie 回传。会话 30 分钟后到期，退出或重启服务后失效。",
+      "description": "本机回环地址和局域网地址分别设置密码。请求头设为 Content-Type: application/json。浏览器自动管理会话。脚本需保存 Set-Cookie 中的 hotel_b_staff，通过 Cookie 回传。会话绑定客户端 IP，30 分钟后到期，退出或重启服务后失效。",
       "params": [["password","请求体","字符串","必填","使用系统负责人提供的前台密码。请求字段长度为 1 至 256 个字符，示例为占位符。","<password>"]],
       "body": {"password":"<password>"},
       "returns": [],
@@ -701,7 +701,7 @@
       "description": "查询不会续期。未登录也返回 200，此时 authenticated 为 false。",
       "params": [],
       "body": null,
-      "returns": [],
+      "returns": [["lan_url","字符串","自动识别局域网地址时返回的服务地址，可供同网段设备访问。其他模式省略。"]],
       "refs": ["staffSession"],
       "example": {"authenticated":true,"expires_at":"2026-12-14T10:00:00+08:00"},
       "errors": [[403,"invalid_origin","来源不符。请使用同一协议、主机和端口。"]]

@@ -4,6 +4,7 @@ import asyncio
 import json
 from contextlib import asynccontextmanager, suppress
 from datetime import date
+from ipaddress import IPv4Interface
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -14,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import Field, StrictBool, StrictInt
 
 from . import activities, pms, sandbox, staff, tasks
-from .config import PROJECT_ROOT
+from .config import PROJECT_ROOT, team_mode
 from .forecast import forecast
 
 
@@ -86,11 +87,14 @@ def document_api(app: FastAPI, labels: dict) -> None:
             error["content"]["application/json"]["examples"][code] = {"value": {"detail": code}}
 
 
-def create_app(path: Path = PROJECT_ROOT / "runtime" / "hotel.sqlite3") -> FastAPI:
+def create_app(path: Path = PROJECT_ROOT / "runtime" / "hotel.sqlite3", *,
+               lan: IPv4Interface | None = None) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
         path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
-        app.state.staff_password = staff.password_file(path)
+        app.state.staff_password = staff.password_file(path.with_name("frontdesk-password.txt"))
+        app.state.lan_password = (staff.password_file(path.with_name("frontdesk-lan-password.txt"))
+                                  if team_mode() else None)
         if not path.exists():
             path.touch(mode=0o600, exist_ok=False)
         path.chmod(0o600)
@@ -126,7 +130,7 @@ def create_app(path: Path = PROJECT_ROOT / "runtime" / "hotel.sqlite3") -> FastA
     app = FastAPI(title=labels["brand"] + " · " + labels["api"]["title"],
                   description=labels["address"] + " · " + labels["api"]["info"],
                   lifespan=lifespan, docs_url=None, redoc_url=None)
-    staff.register(app, path, labels, desk)
+    staff.register(app, path, labels, desk, lan)
     schedule = activities.register(app, path)
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 

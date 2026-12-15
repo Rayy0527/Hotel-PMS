@@ -1,10 +1,12 @@
 # HTTP 接口与团队联调
 
-[项目首页](../README.md) · [前台操作](usage.md) · [配置服务地址](deployment.md#修改-ip-和端口)
+[项目首页](../README.md) · [前台操作](usage.md) · [配置服务地址](deployment.md#局域网部署)
 
-默认地址为 `http://127.0.0.1:8082`。[接口文档](http://127.0.0.1:8082/docs)列出 29 个接口的参数、响应、示例和错误码。宽屏可搜索，窄屏用下拉列表。14 个支持在线试调并收录于 [/openapi.json](http://127.0.0.1:8082/openapi.json)，15 个前台接口仅供查阅。
+团队联调用负责人分享的局域网地址。例如服务地址为 `http://192.168.1.100:8082`，先访问 `http://192.168.1.100:8082/health`，确认 `status` 为 `ok`，再打开 `http://192.168.1.100:8082/docs`。
 
-`GET` 查询，`POST` 提交，`PUT` 修改。发送 JSON 时设置 `Content-Type: application/json`。试调 `POST` 会更改当前业务数据。跨机调用请使用服务电脑的局域网地址。
+[本机在线文档](http://127.0.0.1:8082/docs)列出 29 个接口的参数、响应、示例和错误码。宽屏可搜索，窄屏用下拉列表。14 个支持在线试调并收录于 [/openapi.json](http://127.0.0.1:8082/openapi.json)，15 个前台接口仅供查阅。
+
+`GET` 查询，`POST` 提交，`PUT` 修改。发送 JSON 时设置 `Content-Type: application/json`。试调 `POST` 会更改当前业务数据。领取任务无需登录，联调时请先与队友协调。
 
 ## 接口速查
 
@@ -29,9 +31,9 @@
 
 ## 前台登录与调用
 
-在同一浏览器、同一服务地址登录后即可试调需要前台权限的业务事件、库存和重置接口。脚本需保存登录响应 `Set-Cookie` 中的 `hotel_b_staff`，后续请求通过 `Cookie` 回传。会话有效期固定为 30 分钟，退出或服务重启后失效。
+本机地址和局域网地址使用独立的[前台密码](deployment.md#前台密码)。在同一浏览器、同一服务地址登录后即可试调业务事件、库存和重置接口。脚本需保存登录响应 `Set-Cookie` 中的 `hotel_b_staff`，后续请求通过 `Cookie` 回传。会话有效期固定为 30 分钟，绑定客户端 IP。换 IP、退出或服务重启后需重新登录。
 
-Python 示例只用标准库。输入密码后打印会话到期时间和营业日，随后退出登录。跨机调用请替换 `base`。
+Python 示例只用标准库。输入密码后打印会话到期时间和营业日，随后退出登录。跨机调用请将 `base` 中的 `127.0.0.1:8082` 换成实际地址和端口，保留 `/api/staff`。
 
 ```python
 import json
@@ -57,7 +59,7 @@ finally:
 | 方法和路径 | 用途 |
 |---|---|
 | `POST /api/staff/login` | 提交 `password` 登录 |
-| `GET /api/staff/session` | 查看登录状态 `authenticated` 和到期时间 `expires_at` |
+| `GET /api/staff/session` | 查看登录状态 `authenticated` 和到期时间 `expires_at`。自动识别地址时还会返回局域网地址 `lan_url` |
 | `POST /api/staff/logout` | 退出当前会话 |
 | `GET /api/staff/orders/{order_id}` | 查看完整住客资料、房费和支付记录 |
 | `POST /api/staff/orders` | 按房型新增预订，不传房号。房价按分填写，398 元填 `39800` |
@@ -109,7 +111,7 @@ finally:
 | 新编号再次提交 `start_check_in` | 重新检查状态和时间。仍符合条件且已有接待任务时返回 `duplicate=true`，不重复派单 |
 | 订单状态不符 / 不在办理时段 | `409 invalid_status` / `409 not_due_today` |
 
-失败时查看响应中的 `detail`。`400` 核对重置确认，`401` 检查密码或重新登录，`403` 核对协议、主机和端口，`404` 核对编号，`409` 刷新业务状态，`422` 检查字段，`429` 等 60 秒再登录。
+失败时查看响应中的 `detail`。`400` 核对重置确认，`401` 检查密码或重新登录，`403 outside_lan` 检查客户端是否在服务电脑所在网段，`403 invalid_origin` 核对协议、主机和端口，`404` 核对编号，`409` 刷新业务状态，`422` 检查字段，`429` 等 60 秒再登录。
 
 ## 任务领取与回执
 
@@ -121,7 +123,9 @@ finally:
 | 普通住客登记 | `guide_check_in` 入住引导 | `reception` 机器人接待 |
 | 退房 | `prepare_room` 客房整备，附房号 | `housekeeping` 客房部 |
 
-1. 手动试调前先在仓库根目录运行 `./scripts/manage.sh stop receiver`。向 `POST /api/tasks/claim` 提交 `{"target":"reception"}`。提交 `{}` 可领取任一类。返回 `{"task":null}` 时稍后再查。
+团队模式自动停用内置接收端。本机演示需先在仓库根目录运行 `./scripts/manage.sh stop receiver`，避免抢单。
+
+1. 向 `POST /api/tasks/claim` 提交 `{"target":"reception"}`。提交 `{}` 可领取任一类。返回 `{"task":null}` 时稍后再查。
 2. 用返回的 `task.task_id` 替换路径中的 `{task_id}`，**15 秒内**向 `POST /api/tasks/{task_id}/ack` 提交 `{"claim_token":"<token>","success":true}`。令牌取自同一次领取的 `task.claim_token`。
 3. 超时未回执可重新领取，旧令牌失效。同一令牌可重试相同的回执。`success=false` 表示接单失败，不自动重派。执行前检查任务是否已撤销。
 

@@ -119,6 +119,7 @@
     </section>
     <footer>
       <address data-t="address"></address>
+      <span id="lan" hidden><span data-t="lan"></span> <a id="lanUrl" target="_blank" rel="noopener"></a></span>
       <a href="/docs" target="_blank" rel="noopener" data-t="docs"></a>
     </footer>
   </main>
@@ -131,7 +132,7 @@
       <label><span data-t="password"></span>
         <input type="password" id="password" name="password" required autocomplete="current-password" maxlength="256" autofocus>
       </label>
-      <p class="keyHint"><span data-t="passwordHint"></span><br><code>runtime/frontdesk-password.txt</code></p>
+      <p class="keyHint" data-t="passwordHint"></p>
       <p id="loginError" role="alert"></p>
       <div class="buttons">
         <button type="button" class="light" id="dismissLogin" data-t="back"></button>
